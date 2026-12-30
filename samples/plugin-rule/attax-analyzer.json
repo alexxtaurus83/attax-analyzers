@@ -1,0 +1,9 @@
+{
+  "$schema": "../../attax-analyzer.schema.json",
+  "schemaVersion": 1,
+  "projects": { "include": ["demo/*.csproj"] },
+  "scopes": [
+    { "rules": ["PLUG*"], "include": ["demo/**"] }
+  ],
+  "analyzers": ["bin/TeamRules.dll"]
+}

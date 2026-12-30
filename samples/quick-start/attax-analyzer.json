@@ -1,0 +1,41 @@
+{
+  "$schema": "../../attax-analyzer.schema.json",
+  "schemaVersion": 1,
+  "projects": { "include": ["*.csproj"] },
+  "scopes": [
+    { "rules": ["TEAM*"], "include": ["**"] }
+  ],
+  "customRules": [
+    {
+      "id": "TEAM001",
+      "title": "Ask SystemClock for the time",
+      "message": "{type}.{member} reads {symbol}",
+      "fix": "Take SystemClock in the constructor, then a test can move the time.",
+      "severity": "error",
+      "ban": { "members": ["System.DateTime.Now", "System.DateTime.UtcNow"] },
+      "except": { "types": ["SystemClock"] }
+    },
+    {
+      "id": "TEAM002",
+      "title": "No LINQ in Update",
+      "message": "{symbol} allocates memory on every frame",
+      "fix": "Do it once, when the data changes, and keep the result.",
+      "ban": { "members": ["System.Linq.*"] },
+      "in": { "methods": ["Update", "LateUpdate", "FixedUpdate"] }
+    },
+    {
+      "id": "TEAM003",
+      "title": "Core does not know the UI",
+      "message": "{type} uses {symbol}",
+      "fix": "Raise an event in Core and listen to it in the UI.",
+      "ban": { "types": ["Demo.Ui.*"] },
+      "in": { "types": ["Demo.Core.*"] }
+    },
+    {
+      "id": "TEAM004",
+      "title": "Saved types are named *Save",
+      "require": { "name": ["*Save"] },
+      "in": { "inherit": ["Demo.Saves.ISaved"], "kinds": ["class", "struct"] }
+    }
+  ]
+}

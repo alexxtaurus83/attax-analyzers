@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+*.user
+node_modules/
+
+# Private notes of the author
+/AGENTS.local.md
+/ANALYZER_TRACKING.md
+/IMPLEMENTATION_CHECKLIST.md
+/.kilo/
+/.cgcignore

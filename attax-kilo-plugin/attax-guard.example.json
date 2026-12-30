@@ -1,0 +1,19 @@
+{
+  "mode": "enforce",
+  "scriptsRoot": "Assets/Scripts",
+  "excludedDirectories": ["Library", "Temp", "obj", "PackageCache", ".kilo/temp"],
+  "nonCodeDirectories": [],
+  "gates": {
+    "plan": false,
+    "memory": false,
+    "codeGraph": false,
+    "search": false
+  },
+  "rules": {
+    "ATTAX002": "error",
+    "ATTAX004": "error",
+    "ATTAX008": "error",
+    "ATTAX009": "error",
+    "ATTAX010": "error"
+  }
+}

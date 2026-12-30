@@ -1,0 +1,46 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  analyzers:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet test Attax.Analyzers.slnx
+      - name: The sample must report its 6 findings
+        run: |
+          dotnet restore samples/quick-start
+          dotnet run --project src/Attax.AnalyzerCli -- --config samples/quick-start/attax-analyzer.json --format json > report.json
+          grep '"totalFindings": 6' report.json
+      - name: The rule from a DLL must report its finding
+        run: |
+          dotnet build samples/plugin-rule/TeamRules.csproj
+          dotnet restore samples/plugin-rule/demo
+          dotnet run --project src/Attax.AnalyzerCli -- --config samples/plugin-rule/attax-analyzer.json --format json > report.json
+          grep '"totalFindings": 1' report.json
+  kilo-plugin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: attax-kilo-plugin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck

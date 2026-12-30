@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "attax-analyzer.schema.json",
+  "title": "Attax.Analyzers configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projects",
+    "scopes"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": 1,
+      "description": "Configuration schema version."
+    },
+    "projects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "include"
+      ],
+      "properties": {
+        "include": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Globs for .csproj files. A name without a slash looks only in the project root (Unity). 'src/**/*.csproj' looks into subfolders."
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Globs for .csproj file names or relative paths to leave out. Exclude wins over include."
+        }
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rules"
+        ],
+        "properties": {
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Rule IDs (exact) or prefix patterns ending with '*'."
+          },
+          "include": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Relative folder/file globs where the matching rules apply."
+          },
+          "exclude": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Relative folder/file globs excluded for the matching rules (exclude wins over include)."
+          }
+        }
+      },
+      "description": "Where each rule works. A rule without a scope is switched off."
+    },
+    "libraries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tween": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Fully-qualified metadata names for tween library types (e.g. DG.Tweening.Tween)."
+        },
+        "textComponent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Fully-qualified metadata names for UI text base types (e.g. TMPro.TMP_Text)."
+        },
+        "json": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Fully-qualified metadata names for JSON serializer/attribute types."
+        },
+        "signalR": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Fully-qualified metadata names for SignalR hub extension types."
+        }
+      },
+      "description": "Third-party types the built-in rules should know. Leave out what you do not use."
+    },
+    "customRules": {
+      "type": "array",
+      "description": "Your own rules, without C# code. Patterns: '*' stands for any text; without a dot the short name is compared, with a dot the full name (Namespace.Type.Member).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "ban"
+            ]
+          },
+          {
+            "required": [
+              "require"
+            ]
+          }
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+            "description": "Rule ID, for example TEAM001. Add it to 'scopes' too."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Heading in the report."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Text of each finding. Placeholders: {symbol}, {type}, {member}, {missing}. Default: the title."
+          },
+          "fix": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What to do instead. Shown once per rule in the report."
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "default": "warning"
+          },
+          "ban": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Report every use of these.",
+            "properties": {
+              "members": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Methods, properties, fields, events and constructors ('Namespace.Type.new')."
+              },
+              "types": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Types whose name is written in the code."
+              }
+            }
+          },
+          "require": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Report declared types that lack any of these.",
+            "properties": {
+              "name": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The name must fit one of these patterns."
+              },
+              "inherit": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type must derive from or implement all of these."
+              },
+              "attributes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type must have all of these attributes."
+              }
+            }
+          },
+          "in": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "types": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type itself, or a type it is nested in, has one of these names."
+              },
+              "inherit": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type derives from or implements one of these."
+              },
+              "attributes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type has one of these attributes."
+              },
+              "methods": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Only with 'ban': the code stands in a method or property with one of these names. A constructor is 'new'."
+              },
+              "kinds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "class",
+                    "struct",
+                    "interface",
+                    "enum",
+                    "record"
+                  ]
+                }
+              }
+            },
+            "description": "Check only here. All given keys must fit; inside one key any entry is enough."
+          },
+          "except": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "types": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type itself, or a type it is nested in, has one of these names."
+              },
+              "inherit": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type derives from or implements one of these."
+              },
+              "attributes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The type has one of these attributes."
+              },
+              "methods": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Only with 'ban': the code stands in a method or property with one of these names. A constructor is 'new'."
+              },
+              "kinds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "class",
+                    "struct",
+                    "interface",
+                    "enum",
+                    "record"
+                  ]
+                }
+              }
+            },
+            "description": "Do not check here. Same keys as 'in'."
+          }
+        }
+      }
+    },
+    "analyzers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Paths of DLLs with Roslyn analyzers, relative to this file. Their code runs on your machine: list only DLLs you trust."
+    }
+  }
+}

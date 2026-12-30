@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/Attax.Analyzers/Attax.Analyzers.csproj" />
+  <Project Path="src/Attax.AnalyzerCli/Attax.AnalyzerCli.csproj" />
+  <Project Path="tests/Attax.Analyzers.Tests/Attax.Analyzers.Tests.csproj" />
+</Solution>

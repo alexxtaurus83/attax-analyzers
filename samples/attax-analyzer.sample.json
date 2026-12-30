@@ -1,0 +1,27 @@
+{
+  "$schema": "../attax-analyzer.schema.json",
+  "schemaVersion": 1,
+  "projects": {
+    "include": ["*.csproj"],
+    "exclude": ["*.Tests.csproj"]
+  },
+  "scopes": [
+    { "rules": ["ATTAX*", "UNITY*"], "include": ["Assets/Scripts/**"], "exclude": ["**/Editor/**"] },
+    { "rules": ["MMVC*"], "include": ["Assets/Scripts/**"] },
+    { "rules": ["TATTAX*"], "include": ["Assets/Tests/**", "Assets/Editor/**"] },
+    { "rules": ["TATTAX004"], "include": ["Assets/Tests/EditMode/**"] },
+    { "rules": ["ATTAX012"], "exclude": ["**/DebugMenu/**"] }
+  ],
+  "libraries": {
+    "tween": ["DG.Tweening.Tween"],
+    "textComponent": ["TMPro.TMP_Text"],
+    "json": [
+      "Newtonsoft.Json.JsonConvert",
+      "Newtonsoft.Json.Linq.JToken",
+      "Newtonsoft.Json.JsonObjectAttribute",
+      "Newtonsoft.Json.JsonIgnoreAttribute",
+      "Newtonsoft.Json.JsonPropertyAttribute"
+    ],
+    "signalR": ["Microsoft.AspNetCore.SignalR.Client.HubConnectionExtensions"]
+  }
+}
